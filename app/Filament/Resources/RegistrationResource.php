@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\RegistrationResource\Pages;
 use App\Models\Registration;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -30,13 +31,33 @@ class RegistrationResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            TextInput::make('name')->disabled(),
-            TextInput::make('email')->disabled(),
-            TextInput::make('phone')->disabled(),
-            TextInput::make('course')->disabled(),
-            Textarea::make('message')->disabled()->columnSpanFull(),
-            TextInput::make('ip')->disabled(),
-            TextInput::make('submitted_at')->disabled(),
+            Section::make('Personal Details')->schema([
+                TextInput::make('name')->disabled(),
+                TextInput::make('email')->disabled(),
+                TextInput::make('phone')->disabled(),
+                TextInput::make('dob')->label('Date of Birth')->disabled(),
+                TextInput::make('gender')->disabled(),
+                TextInput::make('nationality')->disabled(),
+            ])->columns(2),
+
+            Section::make('Education')->schema([
+                TextInput::make('previous_education')->label('Previous Education')->disabled(),
+                TextInput::make('institution')->disabled(),
+                TextInput::make('graduation_year')->label('Graduation Year')->disabled(),
+                TextInput::make('major')->disabled(),
+            ])->columns(2),
+
+            Section::make('Program')->schema([
+                TextInput::make('course')->label('Program Applied')->disabled(),
+                TextInput::make('schedule')->disabled(),
+                TextInput::make('fyda_id')->label('FYDA ID')->disabled(),
+                Textarea::make('message')->label('Goals / Message')->disabled()->columnSpanFull(),
+            ])->columns(2),
+
+            Section::make('Submission')->schema([
+                TextInput::make('ip')->disabled(),
+                TextInput::make('submitted_at')->disabled(),
+            ])->columns(2),
         ]);
     }
 
@@ -48,13 +69,19 @@ class RegistrationResource extends Resource
                 TextColumn::make('email')->searchable(),
                 TextColumn::make('phone'),
                 TextColumn::make('course')->badge()->sortable(),
+                TextColumn::make('schedule')->placeholder('—'),
                 IconColumn::make('photo_path')
                     ->label('Photo')
                     ->boolean()
                     ->trueIcon('heroicon-o-photo')
                     ->falseIcon('heroicon-o-x-mark'),
-                IconColumn::make('id_document_path')
-                    ->label('ID')
+                IconColumn::make('id_front_path')
+                    ->label('ID Front')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-identification')
+                    ->falseIcon('heroicon-o-x-mark'),
+                IconColumn::make('id_back_path')
+                    ->label('ID Back')
                     ->boolean()
                     ->trueIcon('heroicon-o-identification')
                     ->falseIcon('heroicon-o-x-mark'),
@@ -71,7 +98,7 @@ class RegistrationResource extends Resource
                     ->icon('heroicon-o-arrow-down-tray')
                     ->url(fn (Registration $record) => route('admin.registration.files', $record))
                     ->openUrlInNewTab()
-                    ->visible(fn (Registration $record) => $record->hasPhoto() || $record->hasIdDocument()),
+                    ->visible(fn (Registration $record) => $record->hasIdDocument() || $record->hasPhoto()),
             ])
             ->headerActions([
                 Action::make('export_csv')
